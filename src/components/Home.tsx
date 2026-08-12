@@ -8,9 +8,9 @@ import { Link } from 'react-router-dom';
 
 const Home: React.FC = () => {
   const skills = [
-    'Sui Move', 'Solidity', 'Walrus', 'zkLogin', 'Chainlink', 'Arbitrum', 'TypeScript', 'JavaScript',
-    'Java', 'Python', 'React', 'Next.js', 'Node.js', 'Express.js', 'WebSocket', 'gRPC', 'AWS', 'Docker',
-    'Kubernetes', 'Kafka', 'PostgreSQL', 'MongoDB', 'Redis', 'Prisma'
+    'Java', 'TypeScript', 'JavaScript', 'Solidity', 'Rust', 'C++', 'React', 'Next.js', 'Spring Boot',
+    'Node.js', 'Express.js', 'WebSocket', 'WebRTC', 'gRPC', 'OpenAPI', 'AWS', 'Docker', 'Kubernetes',
+    'Kafka', 'Pub/Sub', 'Prometheus', 'Grafana', 'PostgreSQL', 'SQL', 'NoSQL', 'Sui Move'
   ];
 
   return (
@@ -25,7 +25,7 @@ const Home: React.FC = () => {
           Hi, I'm <span className="text-[#B6B09F] dark:text-[#B8CFCE]">Abhimanyu Ajudiya</span>
         </h1>
         <p className="text-xl md:text-2xl text-[#B6B09F] dark:text-[#7F8CAA] mb-8 max-w-3xl mx-auto leading-relaxed transition-colors duration-300">
-          Founding Blockchain Engineer building decentralized infrastructure, smart contracts, and high-performance backend systems across Sui and EVM.
+          Full-stack Software Engineer building backend systems, distributed services, and production web applications. Winner of three international hackathons.
         </p>
         
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
@@ -83,7 +83,7 @@ const Home: React.FC = () => {
       >
         <h2 className="text-3xl font-bold text-black dark:text-[#EAEFEF] mb-6 text-center transition-colors duration-300">About Me</h2>
         <p className="text-lg text-[#B6B09F] dark:text-[#B8CFCE] leading-relaxed text-center max-w-3xl mx-auto mb-8 transition-colors duration-300">
-          I'm a software engineer who builds reliable backend systems, full-stack products, and infrastructure from the ground up. I work comfortably across the stack, from APIs, databases, and distributed systems to smart contracts and decentralized storage. As Founding Blockchain Engineer at SuiSign, I architected and shipped a full document-signing platform end to end. I've won multiple hackathons, including the Sui Overflow Global Hackathon ($30k prize, among 3,000+ developers), by shipping production-grade systems under tight deadlines. When I'm not building, I'm solving LeetCode problems (250+ solved) or digging into system design.
+          I'm a full-stack software engineer with experience building backend systems, distributed services, and production web applications. I work across Java, TypeScript, Node.js, React, PostgreSQL, AWS, and Docker, designing scalable backend architectures, event-driven systems, authentication, and cloud deployments. At SuiSign I shipped a production document-signing platform end to end, and at Skepsis I built oracle-backed prediction market infrastructure. I've won three international hackathons, including Sui Overflow 2025 ($30K, among 3,000+ developers), by shipping production-grade systems under tight deadlines. When I'm not building, I'm solving LeetCode problems (280+ solved) or digging into system design.
         </p>
       </motion.div>
 

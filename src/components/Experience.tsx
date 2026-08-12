@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
-import { experiences } from '../data/experience';
+import { experiences, education, certifications } from '../data/experience';
 
 const Experience: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -173,6 +173,50 @@ const Experience: React.FC = () => {
             </motion.div>
           </motion.div>
         ))}
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.4 }}
+        className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6"
+      >
+        <div className="bg-[#EAE4D5]/70 dark:bg-[#7F8CAA]/15 backdrop-blur-md rounded-2xl p-6 md:p-8 transition-colors duration-300 border border-white/20 dark:border-[#B8CFCE]/10 shadow-xl">
+          <h2 className="text-2xl font-bold text-black dark:text-[#EAEFEF] mb-6 transition-colors duration-300">Education</h2>
+          <div className="space-y-6">
+            {education.map((item) => (
+              <div key={item.id}>
+                <h3 className="font-bold text-black dark:text-[#EAEFEF] transition-colors duration-300">{item.institution}</h3>
+                <p className="text-[#B6B09F] dark:text-[#B8CFCE] transition-colors duration-300">{item.degree}</p>
+                <p className="text-sm text-[#B6B09F] dark:text-[#7F8CAA] transition-colors duration-300">
+                  {item.location} · {item.duration}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-[#EAE4D5]/70 dark:bg-[#7F8CAA]/15 backdrop-blur-md rounded-2xl p-6 md:p-8 transition-colors duration-300 border border-white/20 dark:border-[#B8CFCE]/10 shadow-xl">
+          <h2 className="text-2xl font-bold text-black dark:text-[#EAEFEF] mb-6 transition-colors duration-300">Certifications</h2>
+          <div className="space-y-6">
+            {certifications.map((item) => (
+              <div key={item.id}>
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-start gap-1.5 font-bold text-black dark:text-[#EAEFEF] hover:text-[#B6B09F] dark:hover:text-[#B8CFCE] transition-colors"
+                >
+                  {item.title}
+                  <ExternalLink size={14} className="mt-1 flex-shrink-0" />
+                </a>
+                <p className="text-sm text-[#B6B09F] dark:text-[#7F8CAA] transition-colors duration-300">
+                  {item.issuer} · {item.date}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       </motion.div>
     </div>
   );

@@ -16,6 +16,13 @@ export const achievements: Achievement[] = [
     link: 'https://www.linkedin.com/posts/abhimanyu-ajudiya_solohacker-hackathon-suioverflow25-activity-7366165213659705344-YMgY',
   },
   {
+    id: 'duhacks-judge',
+    title: 'Judge at DUHacks 5.0',
+    description:
+      'Served on the judging panel at DUHacks 5.0, evaluating hackathon projects for the Google Developer Groups chapter at Dharmsinh Desai University.',
+    link: 'https://www.linkedin.com/posts/abhimanyu-ajudiya_duhacks5-gdgddu-hackathon-activity-7435921798443069440-rmzI/',
+  },
+  {
     id: 'greece',
     title: 'Sponsored Trip to Athens, Greece',
     description:
@@ -52,8 +59,9 @@ export const achievements: Achievement[] = [
   },
   {
     id: 'leetcode',
-    title: '250+ LeetCode Problems Solved',
+    title: '280+ LeetCode Problems Solved',
     description:
       'Consistently sharpening data structures, algorithms, and problem-solving skills.',
+    link: 'https://leetcode.com/u/Abhimanyu_Ajudiya/',
   },
 ];
