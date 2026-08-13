@@ -1,16 +1,13 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, MapPin, Send, CheckCircle, AlertCircle } from 'lucide-react';
 import { BsTelegram } from 'react-icons/bs';
-import emailjs from '@emailjs/browser';
 
-// EmailJS configuration - add these to your .env file
-const EMAIL_SERVICE_ID = import.meta.env.VITE_EMAIL_SERVICE_ID;
-const EMAIL_TEMPLATE_ID = import.meta.env.VITE_EMAIL_TEMPLATE_ID;
-const EMAIL_JS_PUBLIC_KEY = import.meta.env.VITE_EMAIL_JS_PUBLIC_KEY;
+// FormSubmit.co — free form backend with auto-reply to the sender (Web3Forms needs Pro for that).
+// First real submission triggers a one-time activation email to this address.
+const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/abhimanyuajudiya@gmail.com';
 
 const Contact: React.FC = () => {
-  const formRef = useRef<HTMLFormElement>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -21,20 +18,7 @@ const Contact: React.FC = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    
-    // Map EmailJS field names to formData keys
-    const fieldMap: Record<string, string> = {
-      'name': 'name',
-      'email': 'email',
-      'message': 'message'
-    };
-    
-    const formDataKey = fieldMap[name] || name;
-    
-    setFormData(prev => ({
-      ...prev,
-      [formDataKey]: value,
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,16 +34,21 @@ const Contact: React.FC = () => {
     setIsSubmitting(true);
     
     try {
-      if (!formRef.current || !EMAIL_SERVICE_ID || !EMAIL_TEMPLATE_ID || !EMAIL_JS_PUBLIC_KEY) {
-        throw new Error('EmailJS configuration missing');
+      const res = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          ...formData,
+          _subject: `Portfolio contact from ${formData.name}`,
+          _template: 'table',
+          _captcha: 'false',
+          _autoresponse: `Hi ${formData.name},\n\nThanks for reaching out! I've received your message and will get back to you soon.\n\nBest,\nAbhimanyu Ajudiya\nhttps://abhimanyu.ajudiya.com`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || String(data.success) !== 'true') {
+        throw new Error(data.message || 'Submission failed');
       }
-
-      await emailjs.sendForm(
-        EMAIL_SERVICE_ID,
-        EMAIL_TEMPLATE_ID,
-        formRef.current,
-        EMAIL_JS_PUBLIC_KEY
-      );
 
       setSubmitStatus('success');
       setFormData({ name: '', email: '', message: '' });
@@ -157,7 +146,7 @@ const Contact: React.FC = () => {
         >
           <h2 className="text-2xl font-bold text-black dark:text-[#EAEFEF] mb-6 transition-colors duration-300">Send a Message</h2>
           
-          <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-black dark:text-[#EAEFEF] mb-2 transition-colors duration-300">
                 Name
