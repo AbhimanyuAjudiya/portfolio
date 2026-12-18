@@ -44,21 +44,6 @@ export const projects: Project[] = [
     demoUrl: "https://docs.darkpool.fun/",
   },
   {
-    id: "synapsemodel",
-    title: "SynapseModel",
-    description:
-      "A decentralized AI model marketplace combining blockchain, decentralized storage, and distributed computing, where anyone can spin up and try any model in a single click. Smart contracts on Polygon handle the model registry and x402-based monetization.",
-    technologies: [
-      "Polygon",
-      "Solidity",
-      "Fluence",
-      "x402",
-      "FastAPI",
-      "React",
-    ],
-    demoUrl: "https://synapsemodel.io/",
-  },
-  {
     id: "1",
     title: "Toradle",
     description:

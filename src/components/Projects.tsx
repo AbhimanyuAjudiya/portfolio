@@ -1,114 +1,88 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ExternalLink, Github } from 'lucide-react';
-import { projects } from '../data/projects';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, X } from 'lucide-react';
+import { projects, type Project } from '../data/projects';
 
-const Projects: React.FC = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
+function Planet({ index }: { index: number }) {
+  const style = { '--hue': (258 + index * 137) % 360, '--tilt': `${index % 2 ? 24 : -24}deg` } as CSSProperties;
+  return <span aria-hidden="true" className="world" style={style} />;
+}
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-      },
-    },
-  };
-
+function Details({ project }: { project: Project }) {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="text-center mb-16"
-      >
-        <h1 className="text-4xl md:text-5xl font-bold text-black dark:text-[#EAEFEF] mb-4 transition-colors duration-300">
-          My Projects
-        </h1>
-        <p className="text-xl text-[#B6B09F] dark:text-[#B8CFCE] max-w-3xl mx-auto transition-colors duration-300">
-          A showcase of my recent work and side projects
-        </p>
-      </motion.div>
-
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="grid grid-cols-1 md:grid-cols-2 gap-8"
-      >
-        {projects.map((project) => (
-          <motion.div
-            key={project.id}
-            variants={itemVariants}
-            whileHover={{ y: -5 }}
-            className="bg-[#EAE4D5]/70 dark:bg-[#7F8CAA]/15 backdrop-blur-md rounded-2xl p-6 hover:shadow-lg transition-all duration-300 border border-white/20 dark:border-[#B8CFCE]/10 shadow-xl"
-          >
-            <div className="mb-4">
-              <h3 className="text-2xl font-bold text-black dark:text-[#EAEFEF] mb-3 transition-colors duration-300">
-                {project.title}
-              </h3>
-              <p className="text-[#B6B09F] dark:text-[#B8CFCE] leading-relaxed mb-4 transition-colors duration-300">
-                {project.description}
-              </p>
-            </div>
-
-            <div className="mb-6">
-              <div className="flex flex-wrap gap-2">
-                {project.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="bg-white/80 dark:bg-[#7F8CAA]/25 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-medium text-black dark:text-[#EAEFEF] transition-colors duration-300 border border-white/40 dark:border-[#B8CFCE]/20 shadow-md"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex space-x-4">
-              {project.githubUrl && (
-                <motion.a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex items-center space-x-2 bg-black dark:bg-[#EAEFEF] text-white dark:text-[#333446] px-4 py-2 rounded-lg hover:bg-[#B6B09F] dark:hover:bg-[#B8CFCE] hover:text-white dark:hover:text-[#333446] transition-colors"
-                >
-                  <Github size={18} />
-                  <span>Code</span>
-                </motion.a>
-              )}
-              {project.demoUrl && (
-                <motion.a
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex items-center space-x-2 border-2 border-black dark:border-[#EAEFEF] text-black dark:text-[#EAEFEF] px-4 py-2 rounded-lg hover:bg-black dark:hover:bg-[#EAEFEF] hover:text-white dark:hover:text-[#333446] transition-colors"
-                >
-                  <ExternalLink size={18} />
-                  <span>Live</span>
-                </motion.a>
-              )}
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
+    <div className="project-copy" key={project.id} aria-live="polite">
+      <h2 id="project-title">{project.title}</h2>
+      <p>{project.description}</p>
+      <ul className="tags">{project.technologies.map(tech => <li key={tech}>{tech}</li>)}</ul>
+      <div className="actions">
+        {project.demoUrl && <a className="button primary" target="_blank" rel="noopener noreferrer" href={project.demoUrl}>
+          {project.id === 'darkpool' ? 'Read docs' : 'Visit site'} <ArrowUpRight />
+        </a>}
+        {project.githubUrl && <a className="button" target="_blank" rel="noopener noreferrer" href={project.githubUrl}>
+          Code <Github />
+        </a>}
+      </div>
     </div>
   );
-};
+}
 
-export default Projects;
+export default function Projects() {
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const index = projects.findIndex(item => item.id === params.get('project'));
+  const dialog = useRef<HTMLDialogElement>(null);
+  const open = index !== -1;
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (open) element.showModal();
+    else element.close();
+  }, [open]);
+
+  function change(step: number) {
+    const next = projects[(index + step + projects.length) % projects.length];
+    setParams({ project: next.id }, { replace: true, state });
+    dialog.current?.scrollTo(0, 0);
+  }
+
+  function close() {
+    if (state?.fromProjects) navigate(-1);
+    else setParams({}, { replace: true });
+  }
+
+  return (
+    <>
+      <h1>My projects<span>.</span></h1>
+      <p className="lede">A showcase of my recent work and side projects</p>
+      {projects.map((project, i) => (
+        <button key={project.id} className="project-row" aria-haspopup="dialog"
+          onClick={() => setParams({ project: project.id }, { state: { fromProjects: true } })}>
+          <Planet index={i} />
+          <span>{project.title}</span>
+          <span className="tools">{project.technologies.slice(0, 2).join(' · ')}</span>
+          <ArrowUpRight />
+        </button>
+      ))}
+      <dialog ref={dialog} aria-labelledby="project-title" onCancel={event => { event.preventDefault(); close(); }}
+        onKeyDown={event => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.key === 'ArrowLeft') change(-1);
+          if (event.key === 'ArrowRight') change(1);
+        }}
+        onClick={event => { if (event.target === event.currentTarget) close(); }}>
+        {open && <div className="project-view">
+          <div className="project-controls">
+            <button className="circle" onClick={() => change(-1)} aria-label="Previous project"><ArrowLeft /></button>
+            <span className="index">{index + 1} / {projects.length}</span>
+            <button className="circle" onClick={() => change(1)} aria-label="Next project"><ArrowRight /></button>
+            <Planet index={index} />
+            <button className="circle" onClick={close} aria-label="Close project"><X /></button>
+          </div>
+          <Details project={projects[index]} />
+        </div>}
+      </dialog>
+    </>
+  );
+}

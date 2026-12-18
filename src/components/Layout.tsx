@@ -1,161 +1,137 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Home, Code, Briefcase, Trophy, Mail, Sun, Moon } from 'lucide-react';
-import { useTheme } from '../contexts/ThemeContext';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { useTheme } from '../contexts/useTheme';
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
+const routes = [
+  ['/', 'Home'], ['/projects', 'Projects'], ['/experience', 'Experience'],
+  ['/achievements', 'Achievements'], ['/contact', 'Contact'],
+];
 
-const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const GRID_SIZE = '100px 100px'; 
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const location = useLocation();
-  const { theme, toggleTheme } = useTheme();
+function Sound() {
+  const audio = useRef<AudioContext>();
+  const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
+    if (!enabled) return;
+    const chime = (event: MouseEvent) => {
+      const context = audio.current;
+      if (!context || !(event.target instanceof Element) || !event.target.closest('button, a, summary')) return;
+      const note = context.createOscillator();
+      const volume = context.createGain();
+      const now = context.currentTime;
+      note.frequency.value = event.target.closest('a') ? 659 : 494;
+      volume.gain.setValueAtTime(0, now);
+      volume.gain.linearRampToValueAtTime(0.045, now + 0.012);
+      volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      note.connect(volume).connect(context.destination);
+      note.start(now);
+      note.stop(now + 0.35);
     };
+    document.addEventListener('click', chime, true);
+    return () => document.removeEventListener('click', chime, true);
+  }, [enabled]);
 
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  useEffect(() => () => { void audio.current?.close(); }, []);
 
-  const navigation = [
-    { name: 'Home', href: '/', icon: Home },
-    { name: 'Projects', href: '/projects', icon: Code },
-    { name: 'Experience', href: '/experience', icon: Briefcase },
-    { name: 'Achievements', href: '/achievements', icon: Trophy },
-    { name: 'Contact', href: '/contact', icon: Mail },
-  ];
+  if (!window.AudioContext) return null;
+  return (
+    <button type="button" className="sound" aria-label="Interface sounds" aria-pressed={enabled}
+      onClick={() => {
+        audio.current ??= new AudioContext();
+        if (enabled) void audio.current.suspend();
+        else void audio.current.resume();
+        setEnabled(!enabled);
+      }}>
+      <span className="wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+      <span>Sound {enabled ? 'on' : 'off'}</span>
+    </button>
+  );
+}
+
+function Header() {
+  const { theme, toggleTheme } = useTheme();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const location = useLocation();
+
+  useEffect(() => setOpen(false), [location]);
+  useEffect(() => {
+    if (!open) return;
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }
+    function outside(event: Event) {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener('keydown', escape);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('keydown', escape);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [open]);
+
+  const navigation = routes.map(([path, label]) => (
+    <NavLink key={path} to={path} end onClick={() => setOpen(false)}>{label}</NavLink>
+  ));
 
   return (
-    <div className="min-h-screen bg-[#F2F2F2] dark:bg-[#333446] relative overflow-x-hidden transition-colors duration-300">
-      {/* Background Grid Pattern with Hover Effect */}
-      <div 
-        className="fixed inset-0 opacity-30 pointer-events-none z-0"
-        style={{
-          backgroundImage: theme === 'dark' 
-            ? `
-              linear-gradient(to right, #7F8CAA 1px, transparent 1px),
-              linear-gradient(to bottom, #7F8CAA 1px, transparent 1px)
-            `
-            : `
-              linear-gradient(to right, #B6B09F 1px, transparent 1px),
-              linear-gradient(to bottom, #B6B09F 1px, transparent 1px)
-            `,
-          backgroundSize: GRID_SIZE,
-        }}
-      />
-      
-      <div
-        className="fixed inset-0 opacity-100 transition-all duration-300 ease-out"
-        style={{
-          backgroundImage: theme === 'dark'
-            ? `
-              linear-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255, 255, 255, 0.6) 1px, transparent 1px)
-            `
-            : `
-              linear-gradient(rgba(0, 0, 0, 0.4) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(0, 0, 0, 0.4) 1px, transparent 1px)
-            `,
-          backgroundSize: GRID_SIZE,
-          maskImage: `radial-gradient(200px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 40%, rgba(0,0,0,0.2) 70%, transparent 100%)`,
-          WebkitMaskImage: `radial-gradient(200px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 40%, rgba(0,0,0,0.2) 70%, transparent 100%)`,
-        }}
-      />
-
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#EAE4D5]/80 dark:bg-[#333446]/90 backdrop-blur-md border-b border-[#B6B09F]/20 dark:border-[#7F8CAA]/30 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <Link to="/" className="text-2xl font-bold text-black dark:text-[#EAEFEF] hover:text-[#B6B09F] dark:hover:text-[#B8CFCE] transition-colors">
-              AJ
-            </Link>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-8">
-              {navigation.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-all hover:bg-[#F2F2F2]/50 dark:hover:bg-[#7F8CAA]/20 ${
-                      location.pathname === item.href 
-                        ? 'text-black dark:text-[#EAEFEF] bg-[#F2F2F2]/30 dark:bg-[#7F8CAA]/30' 
-                        : 'text-[#B6B09F] dark:text-[#B8CFCE] hover:text-black dark:hover:text-[#EAEFEF]'
-                    }`}
-                  >
-                    <Icon size={18} />
-                    <span className="font-medium">{item.name}</span>
-                  </Link>
-                );
-              })}
-              
-              {/* Theme Toggle Button */}
-              <button
-                onClick={toggleTheme}
-                className="p-2 rounded-lg text-[#B6B09F] dark:text-[#B8CFCE] hover:text-black dark:hover:text-[#EAEFEF] hover:bg-[#F2F2F2]/50 dark:hover:bg-[#7F8CAA]/20 transition-all"
-                aria-label="Toggle theme"
-              >
-                {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-              </button>
-            </div>
-
-            {/* Mobile Menu Button and Theme Toggle */}
-            <div className="md:hidden flex items-center space-x-2">
-              <button
-                onClick={toggleTheme}
-                className="p-2 rounded-lg text-black dark:text-[#EAEFEF] hover:bg-[#F2F2F2]/50 dark:hover:bg-[#7F8CAA]/20 transition-colors"
-                aria-label="Toggle theme"
-              >
-                {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-              </button>
-              <button
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="p-2 rounded-lg text-black dark:text-[#EAEFEF] hover:bg-[#F2F2F2]/50 dark:hover:bg-[#7F8CAA]/20 transition-colors"
-              >
-                {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile Navigation */}
-          {isMenuOpen && (
-            <div className="md:hidden py-4 border-t border-[#B6B09F]/20 dark:border-[#7F8CAA]/30">
-              {navigation.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all hover:bg-[#F2F2F2]/50 dark:hover:bg-[#7F8CAA]/20 ${
-                      location.pathname === item.href 
-                        ? 'text-black dark:text-[#EAEFEF] bg-[#F2F2F2]/30 dark:bg-[#7F8CAA]/30' 
-                        : 'text-[#B6B09F] dark:text-[#B8CFCE] hover:text-black dark:hover:text-[#EAEFEF]'
-                    }`}
-                  >
-                    <Icon size={20} />
-                    <span className="font-medium">{item.name}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </div>
+    <header className="masthead wrap" ref={header}>
+      <Link to="/" className="logo" aria-label="AJ home">
+        AJ<span>.</span>
+      </Link>
+      <nav className="desktop" aria-label="Main">{navigation}</nav>
+      <div className="controls">
+        <Sound />
+        <button className="circle" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} onClick={toggleTheme}>
+          {theme === 'dark' ? <Sun /> : <Moon />}
+        </button>
+        <button ref={toggle} className="menu circle" aria-expanded={open} aria-controls="navigation"
+          aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+          {open ? <X /> : <Menu />}
+        </button>
+      </div>
+      <nav id="navigation" className={open ? 'open' : ''} aria-label="Main">
+        {navigation}
       </nav>
-
-      {/* Main Content */}
-      <main className="relative z-20 min-h-screen pt-20">
-        {children}
-      </main>
-    </div>
+    </header>
   );
-};
+}
 
-export default Layout;
+export default function Layout({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const previous = useRef(pathname);
+
+  useLayoutEffect(() => {
+    const title = routes.find(([path]) => path === pathname)?.[1] ?? 'Portfolio';
+    document.title = `${title} · Abhimanyu Ajudiya`;
+    if (previous.current !== pathname) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      main.current?.focus({ preventScroll: true });
+      previous.current = pathname;
+    }
+  }, [pathname]);
+
+  return (
+    <>
+      <a href="#main" className="skip">Skip to content</a>
+      <Header />
+      <main tabIndex={-1} id="main" ref={main}>
+        <div key={pathname} className={pathname === '/' ? 'home' : 'page wrap'}>{children}</div>
+      </main>
+      <footer className="wrap">
+        <Link to="/">Abhimanyu Ajudiya</Link>
+        {pathname === '/contact' ? <Link to="/projects">Explore projects <ArrowUpRight /></Link>
+          : <Link to="/contact">Get in touch <ArrowUpRight /></Link>}
+      </footer>
+    </>
+  );
+}
